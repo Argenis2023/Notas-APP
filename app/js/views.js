@@ -5,6 +5,7 @@ import {
 } from './data.js';
 import { html, raw, icon, toast, fechaCorta, haceCuanto, fechaHora, infoEstado } from './ui.js';
 import { VERSION } from './version.js';
+import { textoEdad, SEXOS, nombreSexo, hoyLocal } from './edad.js';
 
 import { cargarSnapshot, promedioGeneral, notaAsignatura, resumenAsistencia, enRiesgo } from './analisis.js';
 import { anotacionesDe, nombreTipo } from './anotaciones.js';
@@ -142,6 +143,7 @@ export async function estudiantes(ctx) {
         <span class="fila-nombre">${e.nombre_completo}</span>
         ${e.representante_nombre || e.representante_contacto
           ? html`<span class="fila-sub">${[e.representante_nombre, e.representante_contacto].filter(Boolean).join(', ')}</span>` : ''}
+        ${e.fecha_nacimiento && textoEdad(e.fecha_nacimiento, hoyLocal()) ? html`<span class="fila-sub fila-edad">${textoEdad(e.fecha_nacimiento, hoyLocal())}</span>` : ''}
       </span>
     </a></li>`;
 
@@ -218,7 +220,16 @@ export async function estudianteForm(ctx, id) {
         ${campo({ id: 'nombre_completo', label: 'Nombre completo', value: e?.nombre_completo, required: true, placeholder: 'Por ejemplo: María Pérez', extra: 'autocomplete="off"' })}
         ${campo({ id: 'numero_lista', label: 'N.º de lista', value: e ? e.numero_lista : siguiente, type: 'number', placeholder: 'Por ejemplo: 7', extra: 'inputmode="numeric" min="1" step="1"' })}
         ${campo({ id: 'cedula', label: 'Cédula o cédula escolar', value: e?.cedula, placeholder: 'Por ejemplo: V-31234567 o cédula escolar', extra: 'autocomplete="off"' })}
-        ${campo({ id: 'fecha_nacimiento', label: 'Fecha de nacimiento', value: e?.fecha_nacimiento, type: 'date' })}
+        ${campo({ id: 'fecha_nacimiento', label: 'Fecha de nacimiento', value: e?.fecha_nacimiento, type: 'date', hint: e?.fecha_nacimiento && textoEdad(e.fecha_nacimiento, hoyLocal()) ? `Edad: ${textoEdad(e.fecha_nacimiento, hoyLocal(), { detalle: true })}.` : 'La edad se calcula sola con esta fecha.' })}
+        <div class="field">
+          <label for="sexo">Sexo</label>
+          <select id="sexo" name="sexo">
+            <option value="">Sin indicar</option>
+            ${SEXOS.map(([v, n]) => html`<option value="${v}" ${e?.sexo === v ? 'selected' : ''}>${n}</option>`)}
+          </select>
+          <p class="hint">Se usa solo para la estadística de asistencia por sexo.</p>
+        </div>
+        ${campo({ id: 'lugar_nacimiento', label: 'Lugar de nacimiento', value: e?.lugar_nacimiento, placeholder: 'Por ejemplo: Maracaibo, Zulia', extra: 'autocomplete="off"' })}
         <h2 class="mas-t">Representante</h2>
         ${campo({ id: 'representante_nombre', label: 'Nombre del representante', value: e?.representante_nombre, placeholder: 'Por ejemplo: Carmen Gil', extra: 'autocomplete="off"' })}
         ${campo({ id: 'representante_contacto', label: 'Contacto del representante', value: e?.representante_contacto, type: 'tel', placeholder: 'Teléfono, por ejemplo: 0412 123 4567', extra: 'autocomplete="off"' })}
@@ -250,6 +261,7 @@ export async function estudianteForm(ctx, id) {
         <div class="ficha-id">
           <p class="ficha-nombre">${e.nombre_completo}</p>
           <p class="ficha-sub">${[e.numero_lista ? `N.º ${e.numero_lista} de lista` : '', e.cedula].filter(Boolean).join(' · ') || 'Sin número de lista'}</p>
+          ${(() => { const d = [textoEdad(e.fecha_nacimiento, hoyLocal(), { detalle: true }), nombreSexo(e.sexo), e.lugar_nacimiento ? `Nació en ${e.lugar_nacimiento}` : ''].filter(Boolean); return d.length ? html`<p class="ficha-sub ficha-datos">${d.join(' · ')}</p>` : ''; })()}
         </div>
         ${res.riesgo ? html`<span class="etiqueta riesgo">Necesita apoyo</span>` : ''}
       </div>
@@ -297,6 +309,12 @@ export async function estudianteForm(ctx, id) {
       });
       pestañas.forEach(t => t.addEventListener('click', () => ver(t.id)));
       const form = $('#f-est', root);
+      const fn = $('#fecha_nacimiento', root);
+      if (fn) fn.addEventListener('input', () => {
+        const t = textoEdad(fn.value, hoyLocal(), { detalle: true });
+        const h = fn.closest('.field').querySelector('.hint');
+        if (h) h.textContent = t ? `Edad: ${t}.` : 'La edad se calcula sola con esta fecha.';
+      });
       form.addEventListener('submit', async ev => {
         ev.preventDefault();
         const d = Object.fromEntries(new FormData(form));

@@ -4,6 +4,7 @@ import { cargarSnapshot } from './analisis.js';
 import { TIPOS_EVENTO, tipoEvento, nombreTipoEvento, todosLosEventos, etiquetaDia, rango } from './agenda.js';
 import { html, icon, toast, toastDeshacer } from './ui.js';
 import { $, $$, errorBox, mostrarError } from './form.js';
+import { listaEfemerides, proximasEfemerides, textoFecha } from './efemerides.js';
 
 const pad = n => String(n).padStart(2, '0');
 const hoyIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -19,6 +20,7 @@ export async function agenda(ctx) {
   const hechos = todos.filter(e => e.hecho && rango(e.fecha, hoy) !== 'pasado');
   const anteriores = todos.filter(e => rango(e.fecha, hoy) === 'pasado').reverse().slice(0, 15);
 
+  const efem = proximasEfemerides(listaEfemerides(s.cfg.efemerides), hoy, 30);
   const fila = e => html`
     <li class="ag-item ag-${e.tipo} ${e.hecho ? 'ag-hecho' : ''}" data-id="${e.id}">
       <p class="ag-cab"><strong>${e.titulo}</strong></p>
@@ -48,6 +50,11 @@ export async function agenda(ctx) {
           ${errorBox('e-ag')}
           <div class="acciones"><button class="btn primary" type="submit">Guardar en la agenda</button></div>
         </form>
+      </section>
+      <section aria-labelledby="ef-t" id="ef-prox">
+        <h2 id="ef-t">Efemérides</h2>
+        ${efem.length ? html`<ul class="ag-lista">${efem.slice(0, 4).map(e => html`<li class="ag-item ag-efemeride"><p class="ag-cab"><strong>${e.titulo}</strong></p><p class="hint">${[etiquetaDia(e.fecha, hoy), textoFecha(e)].filter(Boolean).join(' · ')}</p>${e.nota ? html`<p class="ag-nota">${e.nota}</p>` : ''}</li>`)}</ul>` : html`<p class="hint">No hay efemérides en los próximos 30 días.</p>`}
+        <div class="acciones"><a class="btn secondary" href="#/agenda/efemerides">${icon('calendario', 20)} Ver todas, ocultar o agregar</a></div>
       </section>
       ${GRUPOS.map(([id, titulo]) => { const l = futuros.filter(e => rango(e.fecha, hoy) === id); return l.length ? html`<section aria-label="${titulo}"><h2>${titulo}</h2><ul class="ag-lista">${l.map(fila)}</ul></section>` : ''; })}
       ${!futuros.length ? html`<p class="vacio">No hay nada pendiente en la agenda.</p>` : ''}

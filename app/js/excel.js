@@ -1,6 +1,7 @@
 // Importar estudiantes desde Excel y exportar todos los datos.
 // La librería de Excel pesa bastante, por eso se carga solo cuando se necesita.
 import { db, TABLE_NAMES, TABLES } from './data.js';
+import { sexoDeTexto } from './edad.js';
 
 let xlsxPromise;
 const loadXlsx = () => (xlsxPromise ||= import('../vendor/xlsx.js').then(m => m.default));
@@ -14,6 +15,8 @@ export const COLUMNAS = [
   { campo: 'nombre_completo', titulo: 'Nombre completo', alias: ['nombre', 'nombrecompleto', 'nombres', 'estudiante', 'alumno', 'nombreyapellido', 'apellidosynombres', 'nombresyapellidos', 'apellidosnombres'] },
   { campo: 'cedula', titulo: 'Cédula o cédula escolar', alias: ['cedula', 'cedulaescolar', 'ci', 'cedulaocedulaescolar', 'documento', 'cedulaoescolar'] },
   { campo: 'fecha_nacimiento', titulo: 'Fecha de nacimiento', alias: ['fechadenacimiento', 'nacimiento', 'fechanacimiento', 'fnac', 'fechanac'] },
+  { campo: 'sexo', titulo: 'Sexo', alias: ['sexo', 'genero', 'sexof', 'sexom'] },
+  { campo: 'lugar_nacimiento', titulo: 'Lugar de nacimiento', alias: ['lugardenacimiento', 'lugarnacimiento', 'lugar', 'nacidoen', 'lugarnac', 'ciudaddenacimiento'] },
   { campo: 'representante_nombre', titulo: 'Representante', alias: ['representante', 'nombredelrepresentante', 'nombrerepresentante'] },
   { campo: 'representante_contacto', titulo: 'Contacto del representante', alias: ['contacto', 'telefono', 'contactodelrepresentante', 'telefonodelrepresentante', 'celular', 'telefonorepresentante'] },
   { campo: 'necesidades_educativas', titulo: 'Necesidades educativas', alias: ['necesidadeseducativas', 'necesidades', 'nee', 'necesidadesespeciales'] },
@@ -94,6 +97,10 @@ export async function leerEstudiantes(buffer) {
         const f = fechaDeCelda(v);
         if (!f && textoCelda(v)) avisos.push(`Fila ${linea}: no entendí la fecha "${textoCelda(v)}", se deja vacía.`);
         fila.fecha_nacimiento = f;
+      } else if (c.campo === 'sexo') {
+        const x = sexoDeTexto(v);
+        if (!x && textoCelda(v)) avisos.push(`Fila ${linea}: no entendí el sexo "${textoCelda(v)}", se deja vacío. Usa F o M.`);
+        fila.sexo = x;
       } else if (c.campo === 'numero_lista') {
         const n = parseInt(textoCelda(v), 10);
         fila.numero_lista = Number.isNaN(n) ? null : n;
@@ -145,8 +152,9 @@ export async function plantillaEstudiantes() {
     ['1. Escribe un estudiante por fila, debajo de los títulos de la hoja "Estudiantes".'],
     ['2. Lo único obligatorio es el nombre. Las demás columnas se pueden dejar vacías.'],
     ['3. Si no pones el N° de lista, la app los numera en orden.'],
-    ['4. La fecha de nacimiento puede ir como 25/03/2016.'],
-    ['5. Guarda el archivo e impórtalo desde la app.'],
+    ['4. La fecha de nacimiento puede ir como 25/03/2016. La edad se calcula sola con esa fecha.'],
+    ['5. En Sexo escribe F (femenino) o M (masculino). Sirve para la estadística de asistencia.'],
+    ['6. Guarda el archivo e impórtalo desde la app.'],
   ]);
   ayuda['!cols'] = [{ wch: 90 }];
   XLSX.utils.book_append_sheet(wb, ayuda, 'Instrucciones');

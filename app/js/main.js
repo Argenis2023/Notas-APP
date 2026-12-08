@@ -6,12 +6,14 @@ import * as V from './views.js';
 import * as E from './views-eval.js';
 import * as R from './views-reportes.js';
 import * as A from './views-asistencia.js';
+import { asistenciaMensualVista } from './views-estadistica.js';
 import { revisarDueno, pedirCambioDeCuenta } from './cuenta.js';
 import * as AU from './views-aula.js';
 import { sorteo } from './views-sorteo.js';
 import { anotaciones } from './views-anotaciones.js';
 import { representantes } from './views-contacto.js';
 import { agenda } from './views-agenda.js';
+import { efemeridesVista } from './views-efemerides.js';
 import { planificaciones, planificacionForm } from './views-planificacion.js';
 import * as AV from './views-avisos.js';
 import { VERSION } from './version.js';
@@ -54,6 +56,7 @@ const RUTAS = [
   [/^#\/evaluar\/e\/([^/?]+)$/, m => E.evaluacion(ctx, m[1]), 'evaluar'],
   [/^#\/reportes(?:\?(.*))?$/, m => R.reportes(ctx, m[1]), 'reportes'],
   [/^#\/reportes\/curso(?:\?(.*))?$/, m => R.reporteCurso(ctx, m[1]), 'reportes'],
+  [/^#\/reportes\/asistencia(?:\?(.*))?$/, m => asistenciaMensualVista(ctx, m[1]), 'reportes'],
   [/^#\/reportes\/banco$/, () => R.banco(ctx), 'reportes'],
   [/^#\/reportes\/e\/([^/?]+)(?:\?(.*))?$/, m => R.reporteEstudiante(ctx, m[1], m[2]), 'reportes'],
   [/^#\/estudiantes\/importar$/, () => V.importar(ctx), 'curso'],
@@ -68,6 +71,7 @@ const RUTAS = [
   [/^#\/planificacion$/, () => planificaciones(ctx), 'mas'],
   [/^#\/planificacion\/([^/?]+)$/, m => planificacionForm(ctx, m[1]), 'mas'],
   [/^#\/agenda$/, () => agenda(ctx), 'inicio'],
+  [/^#\/agenda\/efemerides$/, () => efemeridesVista(ctx), 'inicio'],
   [/^#\/representantes(?:\?(.*))?$/, m => representantes(ctx, m[1]), 'curso'],
   [/^#\/anotaciones(?:\?(.*))?$/, m => anotaciones(ctx, m[1]), 'curso'],
   [/^#\/aula\/sorteo(?:\?(.*))?$/, m => sorteo(ctx, m[1]), 'mas'],

@@ -1519,3 +1519,31 @@ form .mas-t { margin-top: 1.2rem; }
 
 /* Aviso de clima en la campana y en Avisos */
 .aviso-clima .aviso-ico { color: var(--acento); }
+
+/* Edad, sexo y lugar de nacimiento en la ficha y la lista de estudiantes */
+.fila-edad { font-variant-numeric: tabular-nums; }
+.ficha-datos { margin-top: 0.1rem; }
+
+/* Asistencia por mes y sexo */
+.tabla-asis td, .tabla-asis th[scope='col'] { text-align: center; font-variant-numeric: tabular-nums; }
+.tabla-asis th[scope='row'] { text-align: left; }
+.tabla-asis tr.total th, .tabla-asis tr.total td { border-top: 2px solid var(--tinta); }
+.aviso-sexo { margin-top: 0.5rem; }
+
+/* Efemérides */
+.ef-hoy { margin: 0 0 0.6rem; padding: 0.55rem 0.8rem; border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 6px 6px 0; }
+.ef-mes { text-transform: capitalize; }
+.ag-efemeride { border-left-color: var(--acento); }
+.ef-editar { margin: 0.4rem 0; }
+.ef-acc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.ef-acc .btn { width: auto; flex: 1 1 8rem; }
+.ef-form { margin-top: 0.5rem; }
+.tabla-asis .corto { display: none; }
+@media (max-width: 30rem) {
+  .tabla-asis { font-size: 0.82rem; }
+  .tabla-asis th, .tabla-asis td { padding: 0.5rem 0.3rem; }
+  .tabla-asis .largo { display: none; }
+  .tabla-asis .corto { display: inline; }
+  .tabla-asis .largo + .corto { display: inline; }
+}
+@media (min-width: 48rem) { .ef-acc .btn { flex: 0 1 9rem; } }

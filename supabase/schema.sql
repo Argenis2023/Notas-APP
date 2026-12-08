@@ -84,6 +84,8 @@ create table if not exists public.estudiantes (
   nombre_completo text,
   cedula text,
   fecha_nacimiento date,
+  sexo text,
+  lugar_nacimiento text,
   representante_nombre text,
   representante_contacto text,
   necesidades_educativas text,
@@ -95,6 +97,8 @@ alter table public.estudiantes add column if not exists numero_lista integer;
 alter table public.estudiantes add column if not exists nombre_completo text;
 alter table public.estudiantes add column if not exists cedula text;
 alter table public.estudiantes add column if not exists fecha_nacimiento date;
+alter table public.estudiantes add column if not exists sexo text;
+alter table public.estudiantes add column if not exists lugar_nacimiento text;
 alter table public.estudiantes add column if not exists representante_nombre text;
 alter table public.estudiantes add column if not exists representante_contacto text;
 alter table public.estudiantes add column if not exists necesidades_educativas text;
@@ -471,6 +475,7 @@ create table if not exists public.configuracion (
   tabla_conversion jsonb,
   hora_aviso text default '16:30',
   dias_aviso integer default 3,
+  efemerides jsonb,
   institucion_nombre text,
   institucion_subtitulo text,
   institucion_encabezado text,
@@ -486,6 +491,7 @@ alter table public.configuracion add column if not exists puntos_no_logrado nume
 alter table public.configuracion add column if not exists tabla_conversion jsonb;
 alter table public.configuracion add column if not exists hora_aviso text;
 alter table public.configuracion add column if not exists dias_aviso integer;
+alter table public.configuracion add column if not exists efemerides jsonb;
 alter table public.configuracion add column if not exists institucion_nombre text;
 alter table public.configuracion add column if not exists institucion_subtitulo text;
 alter table public.configuracion add column if not exists institucion_encabezado text;

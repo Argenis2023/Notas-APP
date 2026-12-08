@@ -43,7 +43,7 @@ export const barra = (clave, pct, s) => {
 };
 
 // Franja superior del informe: logo y datos de la institución a la izquierda, tipo de informe y lapso a la derecha.
-export const banda = (s, lapso, tipo = 'Informe de rendimiento') => html`
+export const banda = (s, lapso, tipo = 'Informe de rendimiento', etiqueta = '') => html`
   <header class="informe-banda">
     <div class="informe-inst">
       ${s.inst && s.inst.logo ? html`<img class="informe-logo" src="${s.inst.logo}" alt="">` : ''}
@@ -54,7 +54,7 @@ export const banda = (s, lapso, tipo = 'Informe de rendimiento') => html`
         ${!s.inst || !(s.inst.nombre || s.inst.subtitulo || s.inst.encabezado) ? html`<p class="informe-inst-nombre">CUADERNO DOCENTE</p>` : ''}
       </div>
     </div>
-    <div class="banda-tipo"><span>${tipo}</span><strong>Lapso ${lapso?.numero ?? ''}</strong></div>
+    <div class="banda-tipo"><span>${tipo}</span><strong>${etiqueta || `Lapso ${lapso?.numero ?? ''}`}</strong></div>
   </header>`;
 
 // Ficha de identificación: quién y de qué curso es el informe.
@@ -196,6 +196,7 @@ export async function reportes(ctx, q) {
       <section class="mas-grupo" aria-labelledby="com-t">
         <h2 id="com-t" class="mas-t">Informes y seguimiento</h2>
         <ul class="mas-lista">
+          ${filaMas('calendario', 'Asistencia por mes', 'Porcentaje de hembras, varones y general', '#/reportes/asistencia')}
           ${hayDatos ? filaMas('reportes', 'Informe del curso', 'Notas, asistencia y puntos débiles del lapso', `#/reportes/curso?l=${lapso.numero}`) : ''}
           ${filaMas('libro', 'Mis recomendaciones', 'Qué sugerir cuando un tema sale débil', '#/reportes/banco')}
           ${filaMas('nota', 'Anotaciones', 'Observaciones, incidencias y reuniones', '#/anotaciones')}

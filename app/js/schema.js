@@ -15,7 +15,7 @@ export const TABLES = {
   estudiantes: {
     cols: {
       seccion_id: 'uuid', numero_lista: 'int', nombre_completo: 'text', cedula: 'text',
-      fecha_nacimiento: 'date', representante_nombre: 'text', representante_contacto: 'text',
+      fecha_nacimiento: 'date', sexo: 'text', lugar_nacimiento: 'text', representante_nombre: 'text', representante_contacto: 'text',
       necesidades_educativas: 'text', observaciones_conducta: 'text', codigo_ia: 'text',
     },
     idx: 'seccion_id, numero_lista',
@@ -74,7 +74,7 @@ export const TABLES = {
     cols: {
       umbral_indicador_debil: 'num', minimo_aprobatorio: 'int', puntos_logrado: 'num',
       puntos_en_proceso: 'num', puntos_no_logrado: 'num', tabla_conversion: 'json',
-      hora_aviso: 'text', dias_aviso: 'int',
+      hora_aviso: 'text', dias_aviso: 'int', efemerides: 'json',
       institucion_nombre: 'text', institucion_subtitulo: 'text', institucion_encabezado: 'text',
       institucion_color: 'text', institucion_logo: 'text', docente_nombre: 'text',
     },

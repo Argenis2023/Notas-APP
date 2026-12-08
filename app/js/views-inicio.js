@@ -3,6 +3,7 @@ import { lapsoActual, nombrePropio } from './data.js';
 import { aprueba, promedio } from './calc.js';
 import { cargarSnapshot, notaAsignatura, resumenAsistencia, promedioGeneral, enRiesgo, logroCurso, esDebil } from './analisis.js';
 import { proximos, etiquetaDia } from './agenda.js';
+import { listaEfemerides, proximasEfemerides } from './efemerides.js';
 import { barra } from './views-reportes.js';
 import { avisosPendientes, tarjetaAviso } from './views-avisos.js';
 import { semanaAsistencia, notasDelCurso, evolucionPromedio, seguirYDestacados } from './graficos.js';
@@ -74,6 +75,8 @@ export async function panelInicio(ctx, seccion, completo, q = '') {
   const deHoy = s.asistencia.filter(a => a.fecha === hoyIso);
   const asisHoy = { n: deHoy.length, faltaron: deHoy.filter(a => a.estado === 'ausente').length, finde: [0, 6].includes(hoy.getDay()) };
   const proxAgenda = proximos(s, hoyIso, 7);
+  const efem = proximasEfemerides(listaEfemerides(s.cfg.efemerides), hoyIso, 7);
+  const efemHoy = efem.filter(e => e.falta === 0), efemProx = efem.find(e => e.falta > 0);
   const av = await avisosPendientes(s, ctx);
   const avInicio = av.visibles.filter(a => !a.id.startsWith('lista:'));
   const g = saludo(hoy);
@@ -110,6 +113,8 @@ export async function panelInicio(ctx, seccion, completo, q = '') {
 
     <section aria-labelledby="ag-t">
       <h2 id="ag-t">Agenda</h2>
+      ${efemHoy.length ? html`<p class="ef-hoy" id="ef-hoy"><strong>Hoy se conmemora:</strong> ${efemHoy.map(e => e.titulo).join(', ')}.</p>` : ''}
+      ${!efemHoy.length && efemProx ? html`<p class="hint ef-prox" id="ef-prox-hoy">Próxima efeméride: ${efemProx.titulo} (${etiquetaDia(efemProx.fecha, hoyIso).toLowerCase()})</p>` : ''}
       ${proxAgenda.length ? html`<ul class="ag-lista">${proxAgenda.slice(0, 3).map(e => html`<li class="ag-item ag-${e.tipo}"><p class="ag-cab"><strong>${e.titulo}</strong></p><p class="hint">${[etiquetaDia(e.fecha, hoyIso), e.hora].filter(Boolean).join(' · ')}</p></li>`)}</ul>` : html`<p>No tienes nada anotado para esta semana.</p>`}
       <div class="acciones">
         <a class="btn secondary" href="#/agenda">${icon('calendario', 20)} ${proxAgenda.length > 3 ? `Ver la agenda (${proxAgenda.length})` : 'Abrir la agenda'}</a>
