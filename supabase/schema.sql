@@ -53,13 +53,15 @@ create table if not exists public.lapsos (
   numero integer,
   fecha_inicio date,
   fecha_fin date,
-  cerrado boolean
+  cerrado boolean,
+  dias_habiles integer
 );
 alter table public.lapsos add column if not exists seccion_id uuid;
 alter table public.lapsos add column if not exists numero integer;
 alter table public.lapsos add column if not exists fecha_inicio date;
 alter table public.lapsos add column if not exists fecha_fin date;
 alter table public.lapsos add column if not exists cerrado boolean;
+alter table public.lapsos add column if not exists dias_habiles integer;
 create index if not exists lapsos_sync on public.lapsos (user_id, server_updated_at);
 alter table public.lapsos enable row level security;
 grant select, insert, update, delete on public.lapsos to authenticated;
@@ -88,6 +90,10 @@ create table if not exists public.estudiantes (
   lugar_nacimiento text,
   representante_nombre text,
   representante_contacto text,
+  cedula_escolar text,
+  representante_cedula text,
+  representante_edad integer,
+  representante_direccion text,
   necesidades_educativas text,
   observaciones_conducta text,
   codigo_ia text
@@ -101,6 +107,10 @@ alter table public.estudiantes add column if not exists sexo text;
 alter table public.estudiantes add column if not exists lugar_nacimiento text;
 alter table public.estudiantes add column if not exists representante_nombre text;
 alter table public.estudiantes add column if not exists representante_contacto text;
+alter table public.estudiantes add column if not exists cedula_escolar text;
+alter table public.estudiantes add column if not exists representante_cedula text;
+alter table public.estudiantes add column if not exists representante_edad integer;
+alter table public.estudiantes add column if not exists representante_direccion text;
 alter table public.estudiantes add column if not exists necesidades_educativas text;
 alter table public.estudiantes add column if not exists observaciones_conducta text;
 alter table public.estudiantes add column if not exists codigo_ia text;
@@ -481,7 +491,12 @@ create table if not exists public.configuracion (
   institucion_encabezado text,
   institucion_color text,
   institucion_logo text,
-  docente_nombre text
+  docente_nombre text,
+  docente_cedula text,
+  docente_ef_nombre text,
+  docente_ef_cedula text,
+  director_nombre text,
+  director_cedula text
 );
 alter table public.configuracion add column if not exists umbral_indicador_debil numeric;
 alter table public.configuracion add column if not exists minimo_aprobatorio integer;
@@ -498,6 +513,11 @@ alter table public.configuracion add column if not exists institucion_encabezado
 alter table public.configuracion add column if not exists institucion_color text;
 alter table public.configuracion add column if not exists institucion_logo text;
 alter table public.configuracion add column if not exists docente_nombre text;
+alter table public.configuracion add column if not exists docente_cedula text;
+alter table public.configuracion add column if not exists docente_ef_nombre text;
+alter table public.configuracion add column if not exists docente_ef_cedula text;
+alter table public.configuracion add column if not exists director_nombre text;
+alter table public.configuracion add column if not exists director_cedula text;
 create index if not exists configuracion_sync on public.configuracion (user_id, server_updated_at);
 alter table public.configuracion enable row level security;
 grant select, insert, update, delete on public.configuracion to authenticated;

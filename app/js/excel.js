@@ -13,12 +13,16 @@ export const normalizarNombre = s => quitarAcentos(s).toLowerCase().replace(/[^a
 export const COLUMNAS = [
   { campo: 'numero_lista', titulo: 'N° de lista', alias: ['n', 'no', 'nro', 'numero', 'numerodelista', 'nrodelista', 'lista', 'nrolista', 'numlista'] },
   { campo: 'nombre_completo', titulo: 'Nombre completo', alias: ['nombre', 'nombrecompleto', 'nombres', 'estudiante', 'alumno', 'nombreyapellido', 'apellidosynombres', 'nombresyapellidos', 'apellidosnombres'] },
-  { campo: 'cedula', titulo: 'Cédula o cédula escolar', alias: ['cedula', 'cedulaescolar', 'ci', 'cedulaocedulaescolar', 'documento', 'cedulaoescolar'] },
+  { campo: 'cedula', titulo: 'Cédula de identidad', alias: ['cedula', 'ci', 'cedulaidentidad', 'cedulaocedulaescolar', 'documento', 'cedulaoescolar'] },
+  { campo: 'cedula_escolar', titulo: 'Cédula escolar', alias: ['cedulaescolar', 'ce'] },
   { campo: 'fecha_nacimiento', titulo: 'Fecha de nacimiento', alias: ['fechadenacimiento', 'nacimiento', 'fechanacimiento', 'fnac', 'fechanac'] },
   { campo: 'sexo', titulo: 'Sexo', alias: ['sexo', 'genero', 'sexof', 'sexom'] },
   { campo: 'lugar_nacimiento', titulo: 'Lugar de nacimiento', alias: ['lugardenacimiento', 'lugarnacimiento', 'lugar', 'nacidoen', 'lugarnac', 'ciudaddenacimiento'] },
   { campo: 'representante_nombre', titulo: 'Representante', alias: ['representante', 'nombredelrepresentante', 'nombrerepresentante'] },
   { campo: 'representante_contacto', titulo: 'Contacto del representante', alias: ['contacto', 'telefono', 'contactodelrepresentante', 'telefonodelrepresentante', 'celular', 'telefonorepresentante'] },
+  { campo: 'representante_cedula', titulo: 'Cédula del representante', alias: ['cedularepresentante', 'ceduladerepresentante', 'cirepresentante'] },
+  { campo: 'representante_edad', titulo: 'Edad del representante', alias: ['edadrepresentante', 'edaddelrepresentante'] },
+  { campo: 'representante_direccion', titulo: 'Dirección del representante', alias: ['direccion', 'direccionrepresentante', 'direcciondelrepresentante', 'domicilio'] },
   { campo: 'necesidades_educativas', titulo: 'Necesidades educativas', alias: ['necesidadeseducativas', 'necesidades', 'nee', 'necesidadesespeciales'] },
   { campo: 'observaciones_conducta', titulo: 'Observaciones de conducta', alias: ['observaciones', 'observacionesdeconducta', 'conducta', 'observacion'] },
 ];
@@ -101,6 +105,9 @@ export async function leerEstudiantes(buffer) {
         const x = sexoDeTexto(v);
         if (!x && textoCelda(v)) avisos.push(`Fila ${linea}: no entendí el sexo "${textoCelda(v)}", se deja vacío. Usa F o M.`);
         fila.sexo = x;
+      } else if (c.campo === 'representante_edad') {
+        const n = parseInt(textoCelda(v), 10);
+        fila.representante_edad = Number.isNaN(n) ? null : n;
       } else if (c.campo === 'numero_lista') {
         const n = parseInt(textoCelda(v), 10);
         fila.numero_lista = Number.isNaN(n) ? null : n;
@@ -116,11 +123,11 @@ export async function leerEstudiantes(buffer) {
 
 // Marca las filas que ya existen (misma cédula o mismo nombre) o se repiten dentro del archivo.
 export function marcarRepetidos(filas, existentes) {
-  const cedulas = new Set(existentes.map(e => clave(e.cedula)).filter(Boolean));
+  const cedulas = new Set(existentes.flatMap(e => [clave(e.cedula), clave(e.cedula_escolar)]).filter(Boolean));
   const nombres = new Set(existentes.map(e => normalizarNombre(e.nombre_completo)));
   const vistosC = new Set(), vistosN = new Set();
   return filas.map(f => {
-    const c = clave(f.cedula), n = normalizarNombre(f.nombre_completo);
+    const c = clave(f.cedula) || clave(f.cedula_escolar), n = normalizarNombre(f.nombre_completo);
     let motivo = null;
     if (c && cedulas.has(c)) motivo = 'ya existe con esa cédula';
     else if (nombres.has(n)) motivo = 'ya existe con ese nombre';
@@ -154,7 +161,8 @@ export async function plantillaEstudiantes() {
     ['3. Si no pones el N° de lista, la app los numera en orden.'],
     ['4. La fecha de nacimiento puede ir como 25/03/2016. La edad se calcula sola con esa fecha.'],
     ['5. En Sexo escribe F (femenino) o M (masculino). Sirve para la estadística de asistencia.'],
-    ['6. Guarda el archivo e impórtalo desde la app.'],
+    ['6. Para el boletín: cédula escolar, cédula del representante, su edad y su dirección también se pueden poner aquí.'],
+    ['7. Guarda el archivo e impórtalo desde la app.'],
   ]);
   ayuda['!cols'] = [{ wch: 90 }];
   XLSX.utils.book_append_sheet(wb, ayuda, 'Instrucciones');

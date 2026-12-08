@@ -129,7 +129,7 @@ const RESPUESTAS = {
     const hay = [];
     if (e.observaciones_conducta && e.observaciones_conducta.trim()) { hay.push('observaciones de conducta'); fuentes.push({ titulo: 'Observaciones de conducta (ficha)', lineas: [recorta(e.observaciones_conducta)], enlace }); }
     if (e.necesidades_educativas && e.necesidades_educativas.trim()) { hay.push('necesidades educativas anotadas'); fuentes.push({ titulo: 'Necesidades educativas (ficha)', lineas: [recorta(e.necesidades_educativas)], enlace }); }
-    const descs = s.reportes.filter(r => r.estudiante_id === e.id && r.texto && r.texto.trim());
+    const descs = s.reportes.filter(r => r.estudiante_id === e.id && (r.tipo || 'boletin') === 'boletin' && r.texto && r.texto.trim());
     for (const r of descs) {
       const l = s.lapsos.find(x => x.id === r.lapso_id);
       hay.push(`la descripción del informe${l ? ` del lapso ${l.numero}` : ''}`);

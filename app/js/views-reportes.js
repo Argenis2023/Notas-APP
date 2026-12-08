@@ -197,6 +197,7 @@ export async function reportes(ctx, q) {
         <h2 id="com-t" class="mas-t">Informes y seguimiento</h2>
         <ul class="mas-lista">
           ${filaMas('calendario', 'Asistencia por mes', 'Porcentaje de hembras, varones y general', '#/reportes/asistencia')}
+          ${filaMas('libro', 'Boletines', 'Guía para llenar a mano el boletín de cada estudiante', '#/reportes/boletin')}
           ${hayDatos ? filaMas('reportes', 'Informe del curso', 'Notas, asistencia y puntos débiles del lapso', `#/reportes/curso?l=${lapso.numero}`) : ''}
           ${filaMas('libro', 'Mis recomendaciones', 'Qué sugerir cuando un tema sale débil', '#/reportes/banco')}
           ${filaMas('nota', 'Anotaciones', 'Observaciones, incidencias y reuniones', '#/anotaciones')}

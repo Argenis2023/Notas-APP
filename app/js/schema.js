@@ -9,13 +9,14 @@ export const TABLES = {
     idx: '',
   },
   lapsos: {
-    cols: { seccion_id: 'uuid', numero: 'int', fecha_inicio: 'date', fecha_fin: 'date', cerrado: 'bool' },
+    cols: { seccion_id: 'uuid', numero: 'int', fecha_inicio: 'date', fecha_fin: 'date', cerrado: 'bool', dias_habiles: 'int' },
     idx: 'seccion_id',
   },
   estudiantes: {
     cols: {
       seccion_id: 'uuid', numero_lista: 'int', nombre_completo: 'text', cedula: 'text',
       fecha_nacimiento: 'date', sexo: 'text', lugar_nacimiento: 'text', representante_nombre: 'text', representante_contacto: 'text',
+      cedula_escolar: 'text', representante_cedula: 'text', representante_edad: 'int', representante_direccion: 'text',
       necesidades_educativas: 'text', observaciones_conducta: 'text', codigo_ia: 'text',
     },
     idx: 'seccion_id, numero_lista',
@@ -77,6 +78,7 @@ export const TABLES = {
       hora_aviso: 'text', dias_aviso: 'int', efemerides: 'json',
       institucion_nombre: 'text', institucion_subtitulo: 'text', institucion_encabezado: 'text',
       institucion_color: 'text', institucion_logo: 'text', docente_nombre: 'text',
+      docente_cedula: 'text', docente_ef_nombre: 'text', docente_ef_cedula: 'text', director_nombre: 'text', director_cedula: 'text',
     },
     idx: '',
   },

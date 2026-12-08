@@ -15,7 +15,7 @@ import { montarAvisos } from './views-avisos.js';
 import { $, $$, campo, areaTexto, errorBox, mostrarError } from './form.js';
 import { bloqueProgramacion } from './views-reporte-semanal.js';
 import { bloqueAjustes, montarBloqueoAjustes, hayPin } from './bloqueo.js';
-import { leerInstitucion, guardarInstitucion, procesarLogo, coloresDelLogo, paleta, hexValido, COLOR_BASE } from './institucion.js';
+import { leerInstitucion, guardarInstitucion, guardarPersonal, procesarLogo, coloresDelLogo, paleta, hexValido, COLOR_BASE } from './institucion.js';
 
 // =====================================================================
 // Inicio
@@ -177,7 +177,7 @@ export async function estudiantes(ctx) {
       const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
       q.addEventListener('input', () => {
         const t = norm(q.value.trim());
-        const f = t ? todos.filter(e => norm(e.nombre_completo).includes(t) || norm(e.cedula).includes(t)) : todos;
+        const f = t ? todos.filter(e => norm(e.nombre_completo).includes(t) || norm(e.cedula).includes(t) || norm(e.cedula_escolar).includes(t)) : todos;
         $('#lista', root).innerHTML = lista(f, q.value.trim()).toString();
         $('#contador', root).textContent = t ? `${f.length} de ${todos.length}` : `${todos.length} ${todos.length === 1 ? 'estudiante' : 'estudiantes'}`;
       });
@@ -219,7 +219,8 @@ export async function estudianteForm(ctx, id) {
         <h2 class="mas-t">Datos del estudiante</h2>
         ${campo({ id: 'nombre_completo', label: 'Nombre completo', value: e?.nombre_completo, required: true, placeholder: 'Por ejemplo: María Pérez', extra: 'autocomplete="off"' })}
         ${campo({ id: 'numero_lista', label: 'N.º de lista', value: e ? e.numero_lista : siguiente, type: 'number', placeholder: 'Por ejemplo: 7', extra: 'inputmode="numeric" min="1" step="1"' })}
-        ${campo({ id: 'cedula', label: 'Cédula o cédula escolar', value: e?.cedula, placeholder: 'Por ejemplo: V-31234567 o cédula escolar', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'cedula_escolar', label: 'Cédula escolar', value: e?.cedula_escolar, placeholder: 'Por ejemplo: 2017123456', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'cedula', label: 'Cédula de identidad', value: e?.cedula, placeholder: 'Por ejemplo: V-31234567', extra: 'autocomplete="off"', hint: 'Si todavía no tiene, déjala vacía. Antes este campo servía también para la cédula escolar: si lo que escribiste es la cédula escolar, pásala al campo de arriba.' })}
         ${campo({ id: 'fecha_nacimiento', label: 'Fecha de nacimiento', value: e?.fecha_nacimiento, type: 'date', hint: e?.fecha_nacimiento && textoEdad(e.fecha_nacimiento, hoyLocal()) ? `Edad: ${textoEdad(e.fecha_nacimiento, hoyLocal(), { detalle: true })}.` : 'La edad se calcula sola con esta fecha.' })}
         <div class="field">
           <label for="sexo">Sexo</label>
@@ -232,7 +233,10 @@ export async function estudianteForm(ctx, id) {
         ${campo({ id: 'lugar_nacimiento', label: 'Lugar de nacimiento', value: e?.lugar_nacimiento, placeholder: 'Por ejemplo: Maracaibo, Zulia', extra: 'autocomplete="off"' })}
         <h2 class="mas-t">Representante</h2>
         ${campo({ id: 'representante_nombre', label: 'Nombre del representante', value: e?.representante_nombre, placeholder: 'Por ejemplo: Carmen Gil', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'representante_cedula', label: 'Cédula del representante', value: e?.representante_cedula, placeholder: 'Por ejemplo: V-12345678', extra: 'autocomplete="off"' })}
         ${campo({ id: 'representante_contacto', label: 'Contacto del representante', value: e?.representante_contacto, type: 'tel', placeholder: 'Teléfono, por ejemplo: 0412 123 4567', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'representante_edad', label: 'Edad del representante', value: e?.representante_edad, type: 'number', placeholder: 'Por ejemplo: 34', extra: 'inputmode="numeric" min="14" max="99" step="1"' })}
+        ${campo({ id: 'representante_direccion', label: 'Dirección del representante', value: e?.representante_direccion, placeholder: 'Por ejemplo: Calle 3, casa 12, El Bambú', extra: 'autocomplete="off"' })}
         <h2 class="mas-t">Para tus informes</h2>
         ${areaTexto({ id: 'necesidades_educativas', label: 'Necesidades educativas', value: e?.necesidades_educativas, placeholder: 'Opcional. Por ejemplo: necesita sentarse cerca del pizarrón; apoyo en lectura.' })}
         ${areaTexto({ id: 'observaciones_conducta', label: 'Observaciones de conducta', value: e?.observaciones_conducta, placeholder: 'Opcional. Por ejemplo: colabora con sus compañeros; conversa durante las explicaciones.' })}
@@ -260,7 +264,7 @@ export async function estudianteForm(ctx, id) {
         <span class="avatar" aria-hidden="true">${iniciales(e.nombre_completo)}</span>
         <div class="ficha-id">
           <p class="ficha-nombre">${e.nombre_completo}</p>
-          <p class="ficha-sub">${[e.numero_lista ? `N.º ${e.numero_lista} de lista` : '', e.cedula].filter(Boolean).join(' · ') || 'Sin número de lista'}</p>
+          <p class="ficha-sub">${[e.numero_lista ? `N.º ${e.numero_lista} de lista` : '', e.cedula || e.cedula_escolar].filter(Boolean).join(' · ') || 'Sin número de lista'}</p>
           ${(() => { const d = [textoEdad(e.fecha_nacimiento, hoyLocal(), { detalle: true }), nombreSexo(e.sexo), e.lugar_nacimiento ? `Nació en ${e.lugar_nacimiento}` : ''].filter(Boolean); return d.length ? html`<p class="ficha-sub ficha-datos">${d.join(' · ')}</p>` : ''; })()}
         </div>
         ${res.riesgo ? html`<span class="etiqueta riesgo">Necesita apoyo</span>` : ''}
@@ -272,6 +276,7 @@ export async function estudianteForm(ctx, id) {
       </dl>
       <div class="acciones ficha-acc">
         <a class="btn secondary chico" href="#/reportes/e/${e.id}">Ver su informe</a>
+        <a class="btn secondary chico" href="#/reportes/boletin/${e.id}">Guía del boletín</a>
         <a class="btn secondary chico" href="#/asistencia/calendario?e=${e.id}">Su asistencia</a>
         <a class="btn secondary chico" href="#/representantes?e=${e.id}">Escribir al representante</a>
         <a class="btn secondary chico" href="#/anotaciones?e=${e.id}">Sus anotaciones</a>
@@ -499,6 +504,20 @@ export async function ajustes(ctx, query = '') {
       </form>
     </section>`;
 
+  const bloquePersonal = html`
+    <section class="bloque" aria-labelledby="t-personal">
+      <h2 id="t-personal">Datos para el boletín</h2>
+      <p class="hint">Se escriben una sola vez y salen en la portada de la guía del boletín de cada estudiante. Tu nombre se escribe arriba, en Mi institución.</p>
+      <form id="f-personal" class="stack" novalidate>
+        ${campo({ id: 'p_docente_cedula', label: 'Tu cédula', value: inst.docenteCedula, placeholder: 'Por ejemplo: V-12345678', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'p_ef_nombre', label: 'Docente de Educación Física', value: inst.efNombre, placeholder: 'Nombre y apellido', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'p_ef_cedula', label: 'Cédula del docente de Educación Física', value: inst.efCedula, placeholder: 'Por ejemplo: V-12345678', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'p_dir_nombre', label: 'Director o directora', value: inst.directorNombre, placeholder: 'Nombre y apellido', extra: 'autocomplete="off"' })}
+        ${campo({ id: 'p_dir_cedula', label: 'Cédula del director o directora', value: inst.directorCedula, placeholder: 'Por ejemplo: V-12345678', extra: 'autocomplete="off"' })}
+        <button class="btn primary" type="submit">Guardar datos del boletín</button>
+      </form>
+    </section>`;
+
   const bloqueSeccion = seccion ? html`
     <section class="bloque" aria-labelledby="t-seccion">
       <h2 id="t-seccion">Sección y lapsos</h2>
@@ -513,6 +532,7 @@ export async function ajustes(ctx, query = '') {
               <p class="lapso-nombre">Lapso ${l.numero}</p>
               ${campo({ id: `ini-${l.id}`, label: 'Inicio', value: l.fecha_inicio, type: 'date' })}
               ${campo({ id: `fin-${l.id}`, label: 'Fin', value: l.fecha_fin, type: 'date' })}
+              ${campo({ id: `dh-${l.id}`, label: 'Días hábiles del calendario escolar', value: l.dias_habiles, type: 'number', placeholder: 'Por ejemplo: 58', extra: 'inputmode="numeric" min="1" max="120" step="1"', hint: l.numero === 1 ? 'Es el número que va en el boletín. Lo da el calendario del colegio.' : '' })}
             </div>`)}
         </fieldset>
         ${errorBox('e-ajustes')}
@@ -605,7 +625,7 @@ export async function ajustes(ctx, query = '') {
             <span class="aj-flecha" aria-hidden="true">${icon('atras', 18)}</span>
           </a></li>`)}</ul>
       </nav>
-      <div class="aj-grupo" data-cat="colegio" ${cat === 'colegio' ? '' : raw('hidden')}>${bloqueInstitucion}${bloqueSeccion}</div>
+      <div class="aj-grupo" data-cat="colegio" ${cat === 'colegio' ? '' : raw('hidden')}>${bloqueInstitucion}${bloquePersonal}${bloqueSeccion}</div>
       <div class="aj-grupo" data-cat="notas" ${cat === 'notas' ? '' : raw('hidden')}>${calculo.html}${asistente.html}</div>
       <div class="aj-grupo" data-cat="avisos" ${cat === 'avisos' ? '' : raw('hidden')}>${programa.html}</div>
       <div class="aj-grupo" data-cat="seguridad" ${cat === 'seguridad' ? '' : raw('hidden')}>${bloqueAjustes(pinActivo)}</div>
@@ -622,6 +642,15 @@ export async function ajustes(ctx, query = '') {
 
       montarInstitucion(root, inst);
 
+      const fp = $('#f-personal', root);
+      if (fp) fp.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const v = id => $('#' + id, root).value.trim();
+        await guardarPersonal({ docenteCedula: v('p_docente_cedula'), efNombre: v('p_ef_nombre'), efCedula: v('p_ef_cedula'), directorNombre: v('p_dir_nombre'), directorCedula: v('p_dir_cedula') });
+        ctx.refresh();
+        toast('Datos del boletín guardados');
+      });
+
       const f = $('#f-ajustes-seccion', root);
       if (f) {
         f.addEventListener('submit', async ev => {
@@ -634,7 +663,7 @@ export async function ajustes(ctx, query = '') {
           }
           mostrarError(root, 'e-ajustes', '');
           await update('secciones', seccion.id, { nombre: d.nombre, grado: d.grado, anio_escolar: d.anio_escolar });
-          for (const l of lapsos) await update('lapsos', l.id, { fecha_inicio: d[`ini-${l.id}`], fecha_fin: d[`fin-${l.id}`] });
+          for (const l of lapsos) await update('lapsos', l.id, { fecha_inicio: d[`ini-${l.id}`], fecha_fin: d[`fin-${l.id}`], dias_habiles: d[`dh-${l.id}`] });
           toast('Sección y lapsos guardados');
         });
       }

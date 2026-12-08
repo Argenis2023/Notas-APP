@@ -14,6 +14,7 @@ import { anotaciones } from './views-anotaciones.js';
 import { representantes } from './views-contacto.js';
 import { agenda } from './views-agenda.js';
 import { efemeridesVista } from './views-efemerides.js';
+import { boletines, boletinEstudiante } from './views-boletin.js';
 import { planificaciones, planificacionForm } from './views-planificacion.js';
 import * as AV from './views-avisos.js';
 import { VERSION } from './version.js';
@@ -57,6 +58,8 @@ const RUTAS = [
   [/^#\/reportes(?:\?(.*))?$/, m => R.reportes(ctx, m[1]), 'reportes'],
   [/^#\/reportes\/curso(?:\?(.*))?$/, m => R.reporteCurso(ctx, m[1]), 'reportes'],
   [/^#\/reportes\/asistencia(?:\?(.*))?$/, m => asistenciaMensualVista(ctx, m[1]), 'reportes'],
+  [/^#\/reportes\/boletin$/, () => boletines(ctx), 'reportes'],
+  [/^#\/reportes\/boletin\/([^/?]+)(?:\?(.*))?$/, m => boletinEstudiante(ctx, m[1], m[2]), 'reportes'],
   [/^#\/reportes\/banco$/, () => R.banco(ctx), 'reportes'],
   [/^#\/reportes\/e\/([^/?]+)(?:\?(.*))?$/, m => R.reporteEstudiante(ctx, m[1], m[2]), 'reportes'],
   [/^#\/estudiantes\/importar$/, () => V.importar(ctx), 'curso'],

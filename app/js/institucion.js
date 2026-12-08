@@ -13,6 +13,11 @@ export function desdeConfig(c = {}) {
     color: hexValido(c.institucion_color) ? c.institucion_color.toLowerCase() : '',
     logo: logoValido(c.institucion_logo) ? c.institucion_logo : '',
     docente: c.docente_nombre || '',
+    docenteCedula: c.docente_cedula || '',
+    efNombre: c.docente_ef_nombre || '',
+    efCedula: c.docente_ef_cedula || '',
+    directorNombre: c.director_nombre || '',
+    directorCedula: c.director_cedula || '',
   };
 }
 export async function leerInstitucion() {
@@ -25,6 +30,14 @@ export async function guardarInstitucion(d) {
   await update('configuracion', c.id, {
     institucion_nombre: d.nombre, institucion_subtitulo: d.subtitulo, institucion_encabezado: d.encabezado,
     institucion_color: hexValido(d.color) ? d.color.toLowerCase() : '', institucion_logo: d.logo || '', docente_nombre: d.docente,
+  });
+}
+// Personal que aparece en el boletín: se escribe una sola vez para toda la sección.
+export async function guardarPersonal(d) {
+  const c = await getConfig();
+  await update('configuracion', c.id, {
+    docente_cedula: d.docenteCedula, docente_ef_nombre: d.efNombre, docente_ef_cedula: d.efCedula,
+    director_nombre: d.directorNombre, director_cedula: d.directorCedula,
   });
 }
 export const lineasEncabezado = inst => String(inst.encabezado || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);

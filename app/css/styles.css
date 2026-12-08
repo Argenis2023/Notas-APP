@@ -1547,3 +1547,31 @@ form .mas-t { margin-top: 1.2rem; }
   .tabla-asis .largo + .corto { display: inline; }
 }
 @media (min-width: 48rem) { .ef-acc .btn { flex: 0 1 9rem; } }
+
+/* Boletín: guía de copia por estudiante */
+.bol-cab { margin: 0 0 0.6rem; }
+.informe.bol { padding: 0.9rem 1rem 1rem; }
+.bol-pag { padding: 0.15rem 0 0.5rem; }
+.bol-tit { font-size: 1.15rem; margin: 0 0 0.3rem; }
+.bol-bloque { margin-top: 1.2rem; }
+.bol-bloque h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.bol-lista { margin: 0; border-top: 1px solid var(--linea); }
+.bol-fila { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--linea); }
+.bol-fila dt { flex: 0 1 42%; color: var(--tinta-suave); font-size: 0.9rem; }
+.bol-fila dd { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.bol-falta { color: var(--tinta-suave); font-weight: 400; font-style: italic; }
+.bol-nota { margin: 0.4rem 0; font-size: 0.85rem; color: var(--tinta-suave); }
+.bol-texto { margin: 0.3rem 0 0.5rem; padding: 0.7rem 0.8rem; background: var(--fondo-suave); border-radius: 8px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bol-vacio, .bol-mano { margin: 0.3rem 0; padding: 0.55rem 0.8rem; border-left: 3px solid var(--linea); color: var(--tinta-suave); }
+.bol-pag textarea { width: 100%; }
+.bol-literal { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; margin: 0.25rem 0 0.8rem; border: 2px solid var(--tinta); border-radius: 6px; font-size: 2.4rem; font-weight: 700; }
+.bol-frase { margin: 0 0 0.5rem; font-weight: 600; }
+.bol-tabla th, .bol-tabla td { font-variant-numeric: tabular-nums; }
+.bol-print-nombre { margin: 0.3rem 0 0.8rem; font-weight: 700; font-size: 1.05rem; }
+@media print {
+  .informe.bol { padding: 0; }
+  .bol-pag, .bol-pag[hidden] { display: block !important; break-before: page; }
+  section.bol-pag:first-of-type { break-before: auto; }
+  .bol-bloque { break-inside: avoid; }
+  .bol-texto { background: transparent; border: 1px solid #999; }
+}
